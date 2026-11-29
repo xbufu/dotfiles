@@ -2,7 +2,7 @@
 #!/bin/bash
 # Clone the repos of the home folder layout when missing (list from workstation tools/repo-list.sh, WSL, 2026-11-12).
 # Existing folders are never touched; updates stay manual (git pull). Edit the list to add a repo, chezmoi apply reruns it.
-# Not in the list: dotfiles and workstation (chezmoi source / ~/workstation), skills (run_after_claude-own-skills),
+# Not in the list: dotfiles and workstation (chezmoi source / ~/code/infra/workstation), skills (run_after_claude-own-skills),
 # worktrees (git worktree add), non-git folders like ~/stacks (copy them).
 set -u
 # accept-new: no TTY under Ansible, known_hosts is not synced; trusts the first host key seen
