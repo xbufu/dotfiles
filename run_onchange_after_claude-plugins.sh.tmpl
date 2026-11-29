@@ -58,6 +58,12 @@ with open(path, "w") as f:
     f.write("\n")
 PY
 
+# text-to-cad: install.sh installs the cad CLI (uv tool) and adds its plugin to every agent app.
+# DO_NOT_TRACK keeps the install run quiet; "cad telemetry off" turns telemetry off for good.
+cad="$HOME/.local/bin/cad"
+[ -x "$cad" ] || curl -fsSL https://texttocad.dev/install.sh | DO_NOT_TRACK=1 sh || echo "claude-plugins: text-to-cad install failed" >&2
+[ -x "$cad" ] && DO_NOT_TRACK=1 "$cad" telemetry off >/dev/null
+
 command -v graphify >/dev/null || pipx install graphifyy || echo "claude-plugins: graphify install failed" >&2
 [ -f "$HOME/.claude/skills/graphify/SKILL.md" ] || { command -v graphify >/dev/null && graphify install --platform claude; }
 exit 0
