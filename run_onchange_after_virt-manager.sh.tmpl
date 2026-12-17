@@ -1,0 +1,10 @@
+{{- if eq .kind "desktop" -}}
+#!/bin/bash
+# virt-manager console defaults. Per-VM settings live under the VM's UUID, so new clones fall
+# back to these: resize the guest display with the window (needs the SPICE agent in the guest).
+# Reruns when this file changes.
+set -euo pipefail
+command -v virt-manager >/dev/null || exit 0
+gsettings set org.virt-manager.virt-manager.console resize-guest 1
+echo "virt-manager: resize-guest $(gsettings get org.virt-manager.virt-manager.console resize-guest)"
+{{- end }}
