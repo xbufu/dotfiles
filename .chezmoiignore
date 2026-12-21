@@ -18,8 +18,6 @@
 {{ end }}
 {{ if ne .kind "desktop" }}
 .config/fish/
-# Brave flags for the NVIDIA workstation
-.config/brave-flags.conf
 .config/gamemode.ini
 .config/mpv/mpv.conf
 .config/systemd/user/arch-update.timer.d/
@@ -47,6 +45,10 @@ Documents
 Music
 Pictures
 Videos
+{{ end }}
+{{ if or (ne .kind "desktop") (ne .device "workstation") }}
+# Brave flags for the NVIDIA workstation
+.config/brave-flags.conf
 {{ end }}
 {{ if or (not .personal) (eq .kind "windows") }}
 .claude
