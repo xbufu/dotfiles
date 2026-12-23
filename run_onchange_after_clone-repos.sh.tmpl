@@ -2,19 +2,23 @@
 #!/bin/bash
 # Clone the repos of the home folder layout when missing (list from workstation tools/repo-list.sh, WSL, 2026-11-12).
 # Existing folders are never touched; updates stay manual (git pull). Edit the list to add a repo, chezmoi apply reruns it.
+# Columns: <path> <url> [branch] [submodules]; "submodules" runs submodule update --init --recursive after cloning.
 # Not in the list: dotfiles and workstation (chezmoi source / ~/code/infra/workstation), skills (run_after_claude-own-skills),
 # worktrees (git worktree add), non-git folders like ~/stacks (copy them).
 set -u
 # accept-new: no TTY under Ansible, known_hosts is not synced; trusts the first host key seen
 export GIT_SSH_COMMAND="ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new"
 failed=""
-while read -r path url branch; do
+while read -r path url branch submodules; do
     [ -n "$path" ] || continue
     dir="$HOME/$path"
     [ -e "$dir" ] && continue
     mkdir -p "$(dirname "$dir")"
     if git clone -q "$url" "$dir"; then
         [ "${branch:-main}" = main ] || git -C "$dir" switch -q "$branch" || failed="$failed $path(branch $branch)"
+        if [ "${submodules:-}" = submodules ]; then
+            git -C "$dir" submodule update --init --recursive || failed="$failed $path(submodules)"
+        fi
     else
         failed="$failed $path"
     fi
@@ -56,6 +60,7 @@ code/tools/domain-sites git@gitlab.com:xbufu/domain-sites.git chore/parking-only
 code/tools/seadrive-extension/seafile-shell-ext git@github.com:xbufu/seafile-shell-ext.git dolphin-extension
 code/tools/terraform-provider-unifi git@github.com:xbufu/terraform-provider-unifi.git fix/zone-policy-app-ids
 code/tools/vm-clone ssh://git@git.bufu-sec.me:2222/bufu/vm-clone.git
+obsidian/infosec git@github.com:xbufu/infosec.git main submodules
 uni/hm/kryptographie/blatt01 git@gitlab.lrz.de:kryptographie/blatt01.git
 EOF
 [ -z "$failed" ] || echo "clone-repos: failed:$failed" >&2
